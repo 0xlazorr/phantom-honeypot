@@ -2,12 +2,22 @@
 Phantom Honeypot - Multi-Protocol Distributed Threat Intelligence Sensor
 """
 
+from phantom.fsm import (
+    HttpSessionState,
+    InvalidTransitionError,
+    RedisSessionState,
+    SSHSessionState,
+    StateMachine,
+    TrapState,
+)
 from phantom.logger import ThreatEvent, ThreatLogger
-from phantom.ssh_trap import SSHTrap, SSHSessionState, TrapState
-from phantom.redis_trap import RedisTrap, RedisSessionState
-from phantom.http_trap import HttpTrap, HttpSessionState
+from phantom.ssh_trap import SSHTrap
+from phantom.redis_trap import RedisTrap
+from phantom.http_trap import HttpTrap
 
 __all__ = [
+    "InvalidTransitionError",
+    "StateMachine",
     "ThreatEvent",
     "ThreatLogger",
     "SSHTrap",

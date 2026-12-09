@@ -16,8 +16,13 @@ async def main():
     await redis_t.start()
     await http_t.start()
 
-    print("✅ All honeypot services active. Running for 5 seconds...")
-    await asyncio.sleep(5)
+    try:
+        print("All honeypot services active. Running for 5 seconds...")
+        await asyncio.sleep(5)
+    finally:
+        await ssh.stop()
+        await redis_t.stop()
+        await http_t.stop()
     print("Demo complete.")
 
 if __name__ == "__main__":
