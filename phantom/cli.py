@@ -7,28 +7,35 @@ from phantom.http_trap import HttpTrap
 
 async def run_traps(traps: list):
     logger = ThreatLogger()
-    servers = []
+    active_traps = []
 
-    if "ssh" in traps:
-        ssh = SSHTrap(port=2222, logger=logger)
-        await ssh.start()
-        servers.append(ssh.server)
-
-    if "redis" in traps:
-        redis_s = RedisTrap(port=6380, logger=logger)
-        await redis_s.start()
-        servers.append(redis_s.server)
-
-    if "http" in traps:
-        http_s = HttpTrap(port=8080, logger=logger)
-        await http_s.start()
-        servers.append(http_s.server)
-
-    print("🚀 All honeypot deception traps activated. Press Ctrl+C to terminate.")
     try:
-        await asyncio.gather(*[s.serve_forever() for s in servers])
-    except asyncio.CancelledError:
+        if "ssh" in traps:
+            ssh = SSHTrap(port=2222, logger=logger)
+            await ssh.start()
+            active_traps.append(ssh)
+
+        if "redis" in traps:
+            redis_s = RedisTrap(port=6380, logger=logger)
+            await redis_s.start()
+            active_traps.append(redis_s)
+
+        if "http" in traps:
+            http_s = HttpTrap(port=8080, logger=logger)
+            await http_s.start()
+            active_traps.append(http_s)
+
+        if not active_traps:
+            print("No valid traps selected. Choose from: ssh, redis, http.")
+            return
+
+        print("All honeypot deception traps activated. Press Ctrl+C to terminate.")
+        await asyncio.gather(*[t.server.serve_forever() for t in active_traps if t.server is not None])
+    except (asyncio.CancelledError, KeyboardInterrupt):
         pass
+    finally:
+        for trap in active_traps:
+            await trap.stop()
 
 def main():
     parser = argparse.ArgumentParser(description="Phantom Honeypot Sensor")
